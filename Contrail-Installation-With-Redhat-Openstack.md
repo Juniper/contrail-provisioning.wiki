@@ -14,29 +14,29 @@ Below are the steps to install RDO as all-in-one openstack node used in contrail
 Prerequisites
 Setup and Enable repo related to redhat openstack.
 
-### Install RDO:
-###  yum install -y https://rdo.fedorapeople.org/rdo-release.rpm
+Install RDO:
+yum install -y https://rdo.fedorapeople.org/rdo-release.rpm
 Install Packstack:
-###  yum install -y openstack-packstack
+yum install -y openstack-packstack
 
 ### Install all-in-one Openstack:
 Step 1: Install  as all-in-one node using packstack
 Packstack can take answers file where a service can be enabled/disabled on your preference. Please refer to official documentation.
 
-###  packstack --allinone --mariadb-pw=juniper123 --use-epel=y
+packstack --allinone --mariadb-pw=juniper123 --use-epel=y
 
 Step 2: Update keystone password for predictable password
 Usually packstack sets up with random password and use below step to configure predictable password.
-###  source /root/keystonerc_admin && keystone user-password-update --pass c0ntrail123 admin
+source /root/keystonerc_admin && keystone user-password-update --pass c0ntrail123 admin
 
 step 3: update the same password in “OS_PASSWORD” in /root/keystonerc_admin
 
 Openstack password needs to be updated in testbed.py. Please see Testbed section.
 
 Step 4: Stop nova-compute and neutron services in RDO node
-###  service openstack-nova-compute stop
-###  service neutron-server stop
-###  nova service-disable $(hostname) nova-compute
+    service openstack-nova-compute stop
+    service neutron-server stop
+    nova service-disable $(hostname) nova-compute
 
 Step 5: Update nova.conf
         openstack-config --set /etc/nova/nova.conf DEFAULT network_api_class nova.network.neutronv2.api.API
@@ -70,14 +70,16 @@ Step 1:
      Copy contrail-install-packages to /root/ of first CFGM Node. First CFGM node is the first node defined in env.roledefs[‘cfgm’] roles in testbed.py
 
 Step 2:
+```
      Install contrail-install-packages
      yum --disablerepo=* localinstall <package file>
-
+````
 Step 3:
+     ````
      Setup contrail_install_repo and Install fabric-utils
      cd /opt/contrail/contrail_packages/
     ./setup.sh
-
+     ````
 Step 4:
      Create testbed.py in testbeds directory with host details under different contrail roles.
      cd /opt/contrail/utils/fabfile/testbeds/
@@ -90,7 +92,7 @@ Update Testbed.py
 Step 1:
      Update Openstack admin password in testbed.py
 
-### Openstack admin password
+     Openstack admin password
      env.openstack_admin_password = 'c0ntrail123'
 and
 ````
