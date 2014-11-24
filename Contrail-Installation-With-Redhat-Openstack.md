@@ -7,9 +7,10 @@ To provision openstack node with RHOSP5 packages, Please see below official docu
 https://access.redhat.com/documentation/en-US/Red_Hat_Enterprise_Linux_OpenStack_Platform/5/html/Installation_and_Configuration_Guide/index.html
 
 ### INSTALL RDO
-To provision openstack node with RDO packages, Please see the official documentation https://openstack.redhat.com/Quickstart. 
+   To provision openstack node with RDO packages, Please see the official documentation       https://openstack.redhat.com/Quickstart. 
 
 Below are the steps to install RDO as all-in-one openstack node used in contrail labs.
+
 Prerequisites
 Setup and Enable repo related to redhat openstack.
 
