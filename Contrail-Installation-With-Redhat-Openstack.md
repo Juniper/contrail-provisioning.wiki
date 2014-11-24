@@ -187,7 +187,8 @@ env.openstack = {
 ### Install Contrail without Openstack
 
 **Precheck**
-Make sure all nodes are reachable and properly updated in testbed.py. One simple way is to execute and see if it passes  fab all_command:”uname –a”
+
+ Make sure all nodes are reachable and properly updated in testbed.py. One simple way is to execute and see if it passes  fab all_command:”uname –a”
 
    Install contrail-install-packages 
 
