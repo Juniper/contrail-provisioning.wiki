@@ -72,7 +72,8 @@ Step 7: novncproxy_port configuration (Optional)
 Contrail packages depends on a bunch of thirdparty packages. They’re not packaged in contrail-install-packages package. However it’ll get downloaded and installed if respective repos are already enabled in the nodes. For registering and subscription manager: https://access.redhat.com/solutions/253273
 For enabling epel repos, respective epel packages may need to be installed, please see https://fedoraproject.org/wiki/EPEL
 
-### Install contrail-install-packages
+### 
+
 Step 1:
      Copy contrail-install-packages to /root/ of first CFGM Node. First CFGM node is the first node defined in env.roledefs[‘cfgm’] roles in testbed.py
 
@@ -88,15 +89,19 @@ Step 3:
     ./setup.sh
      ````
 Step 4:
-     Create testbed.py in testbeds directory with host details under different contrail roles.
-     cd /opt/contrail/utils/fabfile/testbeds/
 
+     Create testbed.py in testbeds directory with host details under different contrail roles.
+````
+     cd /opt/contrail/utils/fabfile/testbeds/
+````
 Example testbed.py are available in the same directory
 
 Update Testbed.py
+
      Since Openstack node is not provisioned using contrail fabric-utils, below settings needs to be updated in testbed.py to make contrail nodes aware of Openstack node information.
 
 Step 1:
+
      Update Openstack admin password in testbed.py
      Openstack admin password
 
