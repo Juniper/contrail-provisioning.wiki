@@ -93,6 +93,7 @@ Step 1:
 ### Openstack admin password
      env.openstack_admin_password = 'c0ntrail123'
 and
+````
 env.keystone = {
     'keystone_ip'   : '10.84.12.15',
     'auth_protocol' : 'http',                  #Default is http
@@ -105,10 +106,10 @@ env.keystone = {
     'region_name'   : 'RegionOne',             #Default is RegionOne
     'insecure'      : 'True',                  #Default = False
 }
-
+````
 Step 2:
       Update keystone_ip in testbed.py. Keystone IP address is same as Openstack IP Address
-
+````
 env.keystone = {
     'keystone_ip'   : '10.84.12.15',
     'auth_protocol' : 'http',                  #Default is http
@@ -121,10 +122,11 @@ env.keystone = {
     'region_name'   : 'RegionOne',             #Default is RegionOne
     'insecure'      : 'True',                  #Default = False
 }
+````
 Step 3:
        Update admin_token in testbed.py.
        admin_token is available in /etc/keystone/keystone.conf of Openstack node.
-
+````
 env.keystone = {
     'keystone_ip'   : '10.84.12.15',
     'auth_protocol' : 'http',                  #Default is http
@@ -137,10 +139,10 @@ env.keystone = {
     'region_name'   : 'RegionOne',             #Default is RegionOne
     'insecure'      : 'True',                  #Default = False
 }
-
+````
 Step 4: (Optional)
       If a different keystone user or tenant for neutron service is preferred, Please update below settings.
-
+````
 env.keystone = {
     'keystone_ip'   : '10.84.12.15',
     'auth_protocol' : 'http',                  #Default is http
@@ -154,7 +156,7 @@ env.keystone = {
     'insecure'      : 'True',                      #Default = False
     'manage_neutron': 'no',          #Default = 'yes' , Does configure neutron user/role in keystone required.
 }
-
+````
 Step 5:
        Update service_token in testbed.py
        copy admin_token from /etc/keystone/keystone.conf of Openstack node and update as service_token
@@ -187,7 +189,7 @@ Make sure all nodes are reachable and properly updated in testbed.py. One simple
 ### Disable iptables:
      Contrail install and setup needs Iptables be permanently disabled. This is one of contrail’s known issues and will be addressed in later drops. 
      Iptables can be disabled by using below fab tasks. Basically "fab all_command" executes the given command in all nodes configured in testbed.py
-
+````
  fab all_command:"iptables --flush"
  fab all_command:"sudo service iptables stop; echo pass"
  fab all_command:"sudo service ip6tables stop; echo pass"
@@ -198,7 +200,7 @@ Make sure all nodes are reachable and properly updated in testbed.py. One simple
  fab all_command:"sudo /usr/libexec/iptables/ip6tables.init stop; echo pass"
  fab all_command:"sudo service iptables save; echo pass"
  fab all_command:"sudo service ip6tables save; echo pass"
-
+````
 ### Install Contrail
 
 Since Openstack node is setup with RDO and relevant details are updated in testbed.py, contrail needs to be installed without openstack. Also this task assumes iptables are disabled permanently in all nodes. Use below fab task,
@@ -213,9 +215,9 @@ Use below fab task to setup contrail without openstack. Also this task assumes i
 
 ### Verify Setup
 Use “contrail-status” and “openstack-status” commands to verify the setup status.
-
+````
  fab all_command:”contrail-status; echo pass”
  fab all_command:”openstack-status”
-
+````
 Note:
 contrail-status command will not be available in Redhat Openstack node
