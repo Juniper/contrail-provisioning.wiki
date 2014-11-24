@@ -15,10 +15,13 @@ Prerequisites
 Setup and Enable repo related to redhat openstack.
 
 Install RDO:
+````
 yum install -y https://rdo.fedorapeople.org/rdo-release.rpm
+````
 Install Packstack:
+````
 yum install -y openstack-packstack
-
+````
 ### Install all-in-one Openstack:
 Step 1: Install  as all-in-one node using packstack
 Packstack can take answers file where a service can be enabled/disabled on your preference. Please refer to official documentation.
@@ -26,17 +29,19 @@ Packstack can take answers file where a service can be enabled/disabled on your 
 packstack --allinone --mariadb-pw=juniper123 --use-epel=y
 
 Step 2: Update keystone password for predictable password
+
 Usually packstack sets up with random password and use below step to configure predictable password.
 source /root/keystonerc_admin && keystone user-password-update --pass c0ntrail123 admin
 
 step 3: update the same password in “OS_PASSWORD” in /root/keystonerc_admin
 
-Openstack password needs to be updated in testbed.py. Please see Testbed section.
+        Openstack password needs to be updated in testbed.py. Please see Testbed section.
 
-Step 4: Stop nova-compute and neutron services in RDO node
-    service openstack-nova-compute stop
-    service neutron-server stop
-    nova service-disable $(hostname) nova-compute
+Step 4:  Stop nova-compute and neutron services in RDO node
+    
+        service openstack-nova-compute stop
+        service neutron-server stop
+        nova service-disable $(hostname) nova-compute
 
 Step 5: Update nova.conf
         openstack-config --set /etc/nova/nova.conf DEFAULT network_api_class nova.network.neutronv2.api.API
@@ -47,15 +52,17 @@ Step 5: Update nova.conf
         openstack-config --set /etc/nova/nova.conf DEFAULT  compute_driver nova.virt.libvirt.LibvirtDriver
 
 Step 6: Restart nova services
+  ```
         service openstack-nova-api restart
         service openstack-nova-conductor restart
         service openstack-nova-scheduler restart
         service openstack-nova-consoleauth restart
-
+````
 Step 7: novncproxy_port configuration (Optional)
-        Contrail uses port 5999 for novncproxy_port. If the same port is preferred for any openstack node,    update novncproxy_port as below
-       openstack-config --set /etc/nova/nova.conf DEFAULT  novncproxy_port 5999
-       service openstack-nova-novncproxy restart
+        Contrail uses port 5999 for novncproxy_port. If the same port is preferred for any openstack node,    update  novncproxy_port as below
+
+        openstack-config --set /etc/nova/nova.conf DEFAULT  novncproxy_port 5999
+        service openstack-nova-novncproxy restart
 
 **Install contrail-install-packages and setup fabric**
 ***
@@ -91,8 +98,8 @@ Update Testbed.py
 
 Step 1:
      Update Openstack admin password in testbed.py
-
      Openstack admin password
+
      env.openstack_admin_password = 'c0ntrail123'
 and
 ````
