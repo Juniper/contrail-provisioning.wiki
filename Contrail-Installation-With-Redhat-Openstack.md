@@ -14,29 +14,28 @@ Prerequisites
 Setup and Enable repo related to redhat openstack.
 
 ### Install RDO:
-### # yum install -y https://rdo.fedorapeople.org/rdo-release.rpm
+###  yum install -y https://rdo.fedorapeople.org/rdo-release.rpm
 Install Packstack:
-### # yum install -y openstack-packstack
+###  yum install -y openstack-packstack
 
 ### Install all-in-one Openstack:
 Step 1: Install  as all-in-one node using packstack
 Packstack can take answers file where a service can be enabled/disabled on your preference. Please refer to official documentation.
 
-### # packstack --allinone --mariadb-pw=juniper123 --use-epel=y
+###  packstack --allinone --mariadb-pw=juniper123 --use-epel=y
 
 Step 2: Update keystone password for predictable password
 Usually packstack sets up with random password and use below step to configure predictable password.
-### # source /root/keystonerc_admin && keystone user-password-update --pass c0ntrail123 admin
+###  source /root/keystonerc_admin && keystone user-password-update --pass c0ntrail123 admin
 
 step 3: update the same password in “OS_PASSWORD” in /root/keystonerc_admin
 
 Openstack password needs to be updated in testbed.py. Please see Testbed section.
 
 Step 4: Stop nova-compute and neutron services in RDO node
-### # service openstack-nova-compute stop
-### # service neutron-server stop
-### # nova service-disable $(hostname) nova-compute
-
+###  service openstack-nova-compute stop
+###  service neutron-server stop
+###  nova service-disable $(hostname) nova-compute
 
 Step 5: Update nova.conf
         openstack-config --set /etc/nova/nova.conf DEFAULT network_api_class nova.network.neutronv2.api.API
@@ -61,6 +60,7 @@ Step 7: novncproxy_port configuration (Optional)
 ***
 
 ### Repo
+
 Contrail packages depends on a bunch of thirdparty packages. They’re not packaged in contrail-install-packages package. However it’ll get downloaded and installed if respective repos are already enabled in the nodes. For registering and subscription manager: https://access.redhat.com/solutions/253273
 For enabling epel repos, respective epel packages may need to be installed, please see https://fedoraproject.org/wiki/EPEL
 
