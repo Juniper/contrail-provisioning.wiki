@@ -84,11 +84,13 @@ Step 2:
      yum --disablerepo=* localinstall <package file>
 ````
 Step 3:
-     ````
+````
      Setup contrail_install_repo and Install fabric-utils
+
      cd /opt/contrail/contrail_packages/
+
     ./setup.sh
-     ````
+````
 Step 4:
 
      Create testbed.py in testbeds directory with host details under different contrail roles.
