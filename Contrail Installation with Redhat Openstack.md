@@ -94,9 +94,9 @@ Step 3:
 Step 4:
 
      Create testbed.py in testbeds directory with host details under different contrail roles.
-````
+
      cd /opt/contrail/utils/fabfile/testbeds/
-````
+
 Example testbed.py are available in the same directory
 
 Update Testbed.py
