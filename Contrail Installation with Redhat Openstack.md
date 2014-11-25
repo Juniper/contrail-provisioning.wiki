@@ -93,7 +93,8 @@ Step 3:
 ````
 Step 4:
 
-     Create testbed.py in testbeds directory with host details under different contrail roles.
+Create testbed.py in testbeds directory with host details 
+under different contrail roles.
 
      cd /opt/contrail/utils/fabfile/testbeds/
 
@@ -101,7 +102,9 @@ Example testbed.py are available in the same directory
 
 Update Testbed.py
 
-Since Openstack node is not provisioned using contrail fabric-utils, below settings needs to be updated in testbed.py to make contrail nodes aware of Openstack node information.
+Since Openstack node is not provisioned using contrail fabric-utils, 
+below settings needs to be updated in testbed.py to make contrail 
+nodes aware of Openstack node information.
 
 Step 1:
 
