@@ -101,7 +101,7 @@ Example testbed.py are available in the same directory
 
 Update Testbed.py
 
-     Since Openstack node is not provisioned using contrail fabric-utils, below settings needs to be updated in testbed.py to make contrail nodes aware of Openstack node information.
+Since Openstack node is not provisioned using contrail fabric-utils, below settings needs to be updated in testbed.py to make contrail nodes aware of Openstack node information.
 
 Step 1:
 
