@@ -31,6 +31,7 @@ packstack --allinone --mariadb-pw=juniper123 --use-epel=y
 Step 2: Update keystone password for predictable password
 
 Usually packstack sets up with random password and use below step to configure predictable password.
+
         source /root/keystonerc_admin && keystone user-password-update --pass c0ntrail123 admin
 
 step 3: update the same password in “OS_PASSWORD” in /root/keystonerc_admin
