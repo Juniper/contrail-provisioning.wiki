@@ -159,6 +159,7 @@ env.keystone = {
     'region_name'   : 'RegionOne',             #Default is RegionOne
     'insecure'      : 'True',                  #Default = False
 }
+
 ````
 Step 3:
        Update admin_token in testbed.py.
@@ -193,6 +194,11 @@ env.keystone = {
     'insecure'      : 'True',                      #Default = False
     'manage_neutron': 'no',       #Default = 'yes' , Does configure neutron user/role in keystone required.
 }
+
+Note: Below variables are supported from R2.20
+#    'nova_password'   : 'contrail123',           #Default is the password set in admin_password
+#    'neutron_password': 'contrail123',           #Default is the password set in admin_password
+
 ````
 Step 5:
 
