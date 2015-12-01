@@ -1,246 +1,240 @@
-### Install and configure Redhat openstack
-Redhat Openstack can be installed using RDO or RHOSP packages.
 
-### INSTALL RHOSP5:
-To provision openstack node with RHOSP5 packages, Please see below official documentation. 
 
-https://access.redhat.com/documentation/en-US/Red_Hat_Enterprise_Linux_OpenStack_Platform/5/html/Installation_and_Configuration_Guide/index.html
-
-### INSTALL RDO
-   To provision openstack node with RDO packages, Please see the official documentation       https://openstack.redhat.com/Quickstart. 
-
-Below are the steps to install RDO as all-in-one openstack node used in contrail labs.
-
-Prerequisites
-Setup and Enable repo related to redhat openstack.
-
-Install RDO:
-````
-yum install -y https://rdo.fedorapeople.org/rdo-release.rpm
-````
-Install Packstack:
-````
-yum install -y openstack-packstack
-````
-### Install all-in-one Openstack:
-
-Step 1: 
-
-Install  as all-in-one node using packstack
-Packstack can take answers file where a service can be enabled/disabled on your preference. 
-Please refer to official documentation.
-
-packstack --allinone --mariadb-pw=juniper123 --use-epel=y
-
-Step 2: 
-
-Update keystone password for predictable password
-
-Usually packstack sets up with random password and use below step to configure predictable password.
-
-   source /root/keystonerc_admin && keystone user-password-update --pass c0ntrail123 admin
-
-step 3: update the same password in “OS_PASSWORD” in /root/keystonerc_admin
-
-   Openstack password needs to be updated in testbed.py. Please see Testbed section.
-
-Step 4:  Stop nova-compute and neutron services in RDO node
-    
-        service openstack-nova-compute stop
-        service neutron-server stop
-        nova service-disable $(hostname) nova-compute
-
-Step 5: Update nova.conf
-        openstack-config --set /etc/nova/nova.conf DEFAULT network_api_class nova.network.neutronv2.api.API
-
-        FIRST_CFGM_IP is the IP address of the first node in CFGM role defined in testbed.py
-        openstack-config --set /etc/nova/nova.conf DEFAULT neutron_url http://<FIRST_CFGM_IP>:9696
-        openstack-config --set /etc/nova/nova.conf DEFAULT neutron_admin_auth_url http://<KEYSTONE_IP_ADDRESS>:35357/v2.0
-        openstack-config --set /etc/nova/nova.conf DEFAULT  compute_driver nova.virt.libvirt.LibvirtDriver
-
-Step 6: Restart nova services
-  ```
-        service openstack-nova-api restart
-        service openstack-nova-conductor restart
-        service openstack-nova-scheduler restart
-        service openstack-nova-consoleauth restart
-````
-Step 7: novncproxy_port configuration (Optional)
-
- Contrail uses port 5999 for novncproxy_port. 
-If the same port is preferred for any openstack node, update  novncproxy_port as below
-
-        openstack-config --set /etc/nova/nova.conf DEFAULT  novncproxy_port 5999
-        service openstack-nova-novncproxy restart
-
-**Install contrail-install-packages and setup fabric**
+### Contrail With Red Hat Enterprise Linux OpenStack Platform
 ***
 
-### Repo
+Contrail uses Openstack services, Keystone and AMQP services from RHOSP Node. Prior to Contrail Installation/Provisioning, a RHOSP Node/VM or a list of RHOSP Nodes/VMs running openstack services including keystone, AMQP should be provisioned and services are brought up. Contrail installation takes a bunch of information like IP address, Username, Password etc about these services in testbed.py, which are explained in coming sections.
 
-Contrail packages depends on a bunch of thirdparty packages. 
-They’re not packaged in contrail-install-packages package. 
-However it’ll get downloaded and installed if respective repos are already enabled in the nodes. 
+### Install and Configure RHOSP
+***
+Using appropriate product version from below link, Install and bring up RHOSP node. This is an upstream document hosted by RHEL. Please check for more recent documentation available from your customer portal.
+
+https://access.redhat.com/documentation/en/red-hat-enterprise-linux-openstack-platform/
+
+##### Update RHOSP nodes with Contrail Controller Info
+
+
+###### 1. Keystonrc file
+
+Copy or create a symlink to /root/keystonerc_admin at /etc/contrail/openstackrc
+
+```
+ln -s /root/keystonerc_admin /etc/contrail/openstackrc
+```
+
+
+###### 2. Networking Service
+
+Networking service will be provided by Contrail Controller. So Disable "neutron-server" if already enabled in RHOSP nodes.
+
+To Check Status of neutron-server:
+```
+service neutron-server status
+```
+
+To Disable neutron-server:
+```
+service neutron-server stop
+```
+
+
+###### 3. Update Networking Service configs in nova.conf
+
+Since Contrail controller provides neutron services, set neutron url as below after replacing \<controller-ip\>.
+
+\<controller-ip\> can be first Contrail Controller IP address or Contrail VIP Address in case contrail services are running in HA mode.
+
+If RHOSP6 or Above:
+```
+openstack-config --set /etc/nova/nova.conf neutron url http://<controller-ip>:9696
+```
+
+If RHOSP5
+```
+openstack-config --set /etc/nova/nova.conf DEFAULT neutron_url http://<controller-ip>:9696
+```
+
+and setup neutron_admin_auth_url as below after replacing \<keystone-ip\> with the IP address of Keystone Server.
+
+```
+openstack-config --set /etc/nova/nova.conf DEFAULT neutron_admin_auth_url http://<keystone-ip>:35357/v2.0
+```
+
+
+###### 4. Update Networking Service API endpoint
+
+Create Networking service api endpoint as given below after replacing \<controller-ip\> 
+\<controller-ip\> can be first Contrail Controller IP address or Contrail VIP Address in case contrail services are running in HA mode.
+
+```
+source /etc/contrail/openstackrc;
+keystone endpoint-create --region <openstack-region-name> \
+                         --service neutron \
+                         --publicurl <http://<controller-ip>:9696> \
+                         --adminurl <http://<controller-ip>:9696> \
+                         --internalurl <http://<controller-ip>:9696>
+```
+
+Networking service api endpoint could be pointing to RHOSP node if neutron-server is installed in RHOSP node. Such endpoint needs to removed prior to adding above endpoint
+
+To List endpoints:
+```
+source /etc/contrail/openstackrc; keystone endpoint-list
+```
+
+To Delete an existing endpoint:
+
+\<endpoint-id\> is the ID of the endpoint which can be seen in "keystone endpoint-list" output.
+
+```
+source /etc/contrail/openstackrc; keystone endpoint-delete <endpoint-id>
+```
+
+
+###### 5. Restart Services
+
+Below services needs to be restarted for above changes to be effective.
+
+```
+service openstack-nova-api restart
+service openstack-nova-conductor restart
+service openstack-nova-scheduler restart
+service openstack-nova-consoleauth restart
+````
+
+
+#### Bringup Contrail Services
+***
+
+##### Repo
+
+Contrail packages depends on a bunch of upstream RHEL packages. These packages are hosted in RHEL repos and relevant repos needs to be enabled in the node. When contrail packages are installed, all its dependent packages are pulled from enabled RHEL repos and gets installed automatically.
+
+Refer below RHEL links to understand how to subscribe and enable repos.
 
 For registering and subscription manager: https://access.redhat.com/solutions/253273
 
-For enabling epel repos, respective epel packages may need to be installed, 
+Following Repos needs to be enabled to successfully install Contrail Controller.
+Replace \<rhosp-version\> with RHOSP version.
 
-please see https://fedoraproject.org/wiki/EPEL
-
-### 
-
-Step 1:
-
-Copy contrail-install-packages to /root/ of first CFGM Node. 
-First CFGM node is the first node defined in env.roledefs[‘cfgm’] roles in testbed.py
-
-Step 2:
 ```
-     Install contrail-install-packages
-     yum --disablerepo=* localinstall <package file>
-````
-Step 3:
-````
-     Setup contrail_install_repo and Install fabric-utils
+subscription-manager repos --enable=rhel-7-server-extras-rpms
+subscription-manager repos --enable=rhel-7-server-optional-rpms
+subscription-manager repos --enable=rhel-7-server-rpms
+subscription-manager repos --enable=rhel-7-server-openstack-<rhosp-version>-rpms
+```
 
-     cd /opt/contrail/contrail_packages/
+##### Contrail Wrapper Package Installation
+Packages needed to bring up Contrail Controller are provided as a wrapper package - 
 
-    ./setup.sh
-````
-Step 4:
+contrail-install-packages-\<release\>-\<version\>~\<sku\>.el7.noarch.rpm.
 
-Create testbed.py in testbeds directory with host details 
-under different contrail roles.
+###### Install contrail-install-packages:
+Copy above package into the first Contrail Controller Node. Install the package and run setup.sh.
 
-     cd /opt/contrail/utils/fabfile/testbeds/
+```
+yum localinstall --disablerepo=* /path/to/contrail-install-packages-\<release\>-\<version\>~\<sku\>.el7.noarch.rpm
+```
 
-Example testbed.py are available in the same directory
+###### Execute setup.sh
+The setup.sh execution creates a local repo with all contrail packages under the directory ```/opt/contrail/contrail_install_repo ``` and also installs basic required packages (contrail-fabric-utils, python-fabric and contrail-setup) in the node
 
-#### Update Testbed.py
+```
+/opt/contrail/contrail_packages/setup.sh
+```
 
-Since Openstack node is not provisioned using contrail fabric-utils, 
-below settings needs to be updated in testbed.py to make contrail 
-nodes aware of Openstack node information.
+##### Configure testbed.py
+Configure a testbed.py at ```/opt/contrail/utils/fabfile/testbeds/testbed.py``` of the first Contrail Controller node. This testbed.py is the configuration file for contrail installation and provisioning. Example testbeds  are available in the same directory. Also See Detailed Testbed Configuration document at Juniper Techwiki. 
 
-Step 1:
+##### Update testbed.py
+Update RHOSP related info in the testbed.py under below sections
 
-     Update Openstack admin password in testbed.py
-     Openstack admin password
-
-     env.openstack_admin_password = 'c0ntrail123'
-and
-````
+```
+#In environments where keystone is deployed outside of Contrail provisioning
+#scripts , you can use the below options
+#
+# Note :
+# "insecure" is applicable only when protocol is https
+# The entries in env.keystone overrides the below options which used
+# to be supported earlier :
+#  service_token
+#  keystone_ip
+#  keystone_admin_user
+#  keystone_admin_password
+#  region_name
+#
 env.keystone = {
-    'keystone_ip'   : '10.84.12.15',
-    'auth_protocol' : 'http',                  #Default is http
-    'auth_port'     : '35357',                 #Default is 35357
-    'admin_token' : '745fbb0a9a754d9593d9c1cb5b71e770',
-    'admin_user'    : 'admin',                 #Default is admin
-    'admin_password': 'c0ntrail123',           #Default is contrail123
-    'service_tenant': 'service',               #Default is service
-    'admin_tenant'  : 'admin',                 #Default is admin
-    'region_name'   : 'RegionOne',             #Default is RegionOne
-    'insecure'      : 'True',                  #Default = False
-}
-````
-Step 2:
-      Update keystone_ip in testbed.py. Keystone IP address is same as Openstack IP Address
-````
-env.keystone = {
-    'keystone_ip'   : '10.84.12.15',
-    'auth_protocol' : 'http',                  #Default is http
-    'auth_port'     : '35357',                 #Default is 35357
-    'admin_token' : '745fbb0a9a754d9593d9c1cb5b71e770',
-    'admin_user'    : 'admin',                 #Default is admin
-    'admin_password': 'c0ntrail123',           #Default is contrail123
-    'service_tenant': 'service',               #Default is service
-    'admin_tenant'  : 'admin',                 #Default is admin
-    'region_name'   : 'RegionOne',             #Default is RegionOne
-    'insecure'      : 'True',                  #Default = False
+    'keystone_ip'     : '10.84.14.45', # IP Address of the Keystone Server (In case of Openstack Ha, provide openstack vip)
+    'auth_protocol'   : 'http',        # Auth Protocol used by Keystone
+    'auth_port'       : '35357',       # Auth Port used by Keystone
+    'admin_token' : '45b925b65ca44a3f90b2f55e67455dc2',  # Admin Token of Keystone
+    'admin_user'      : 'admin',       # Admin user name of Keystone
+    'admin_password'  : 'c0ntrail123', # Password of Admin user of Keystone 
+    'nova_password' : '799b7e246efd43ef', # Password of nova service 
+    'neutron_password' : '48f8fdeb541a43bb', # Password of networking service 
+    'service_tenant' : 'services',    # Tenant name of services like nova, neutron, glance...etc.
+    'admin_tenant'    : 'admin',      # Tenant name of admin user
+    'region_name'     : 'RegionOne',  # Opestack region to use. Default is RegionOne
+    'insecure'        : 'False',      # Insecure option set for Keystone. Default is False
+    'manage_neutron'  : 'no',         # Configure neutron user/role in keystone server. Default = 'yes' 
 }
 
-````
-Step 3:
-       Update admin_token in testbed.py.
-       admin_token is available in /etc/keystone/keystone.conf of Openstack node.
-````
-env.keystone = {
-    'keystone_ip'   : '10.84.12.15',
-    'auth_protocol' : 'http',                  #Default is http
-    'auth_port'     : '35357',                 #Default is 35357
-    'admin_token' : '745fbb0a9a754d9593d9c1cb5b71e770',
-    'admin_user'    : 'admin',                 #Default is admin
-    'admin_password': 'c0ntrail123',           #Default is contrail123
-    'service_tenant': 'service',               #Default is service
-    'admin_tenant'  : 'admin',                 #Default is admin
-    'region_name'   : 'RegionOne',             #Default is RegionOne
-    'insecure'      : 'True',                  #Default = False
-}
-````
-Step 4: (Optional)
-      If a different keystone user or tenant for neutron service is preferred, Please update below settings.
-````
-env.keystone = {
-    'keystone_ip'   : '10.84.12.15',
-    'auth_protocol' : 'http',                  #Default is http
-    'auth_port'     : '35357',                 #Default is 35357
-    'admin_token' : '745fbb0a9a754d9593d9c1cb5b71e770',
-    'admin_user'    : 'admin',                 #Default is admin
-    'admin_password': 'c0ntrail123',           #Default is contrail123
-    'service_tenant': 'service',               #Default is service
-    'admin_tenant'  : 'admin',                 #Default is admin
-    'region_name'   : 'RegionOne',             #Default is RegionOne
-    'insecure'      : 'True',                      #Default = False
-    'manage_neutron': 'no',       #Default = 'yes' , Does configure neutron user/role in keystone required.
-}
+```
 
-Note: Below variables are supported from R2.20
-#    'nova_password'   : 'contrail123',           #Default is the password set in admin_password
-#    'neutron_password': 'contrail123',           #Default is the password set in admin_password
-
-````
-Step 5:
-
-Update service_token in testbed.py
-copy admin_token from /etc/keystone/keystone.conf of Openstack node 
-and update as service_token
-
+```
+# In environments where openstack services are deployed independently
+# from contrail, you can use the below options
+# service_token : Common service token for for all services like nova,
+#                 neutron, glance, cinder etc
+# amqp_host     : IP of AMQP Server to be used in openstack
+# manage_amqp   : Default = 'no', if set to 'yes' provision's amqp in openstack nodes and
+#                 openstack services uses the amqp in openstack nodes instead of config nodes.
+#                 amqp_host is neglected if manage_amqp is set
+#
 env.openstack = {
-    'service_token' : '745fbb0a9a754d9593d9c1cb5b71e770',
-    'amqp_host' : '10.84.12.15',
-}	
+    'service_token' : '45b925b65ca44a3f90b2f55e67455dc2', # Tenant name of services like nova, neutron, glance...etc.
+    'amqp_host' : '10.84.14.45',          # IP of AMQP Server to be used in openstack node
+    'manage_amqp' : 'no',                 # Manage seperate AMQP for openstack services in openstack nodes.
+    'osapi_compute_workers' : 40,         # Default 40, For low memory system reduce the osapi compute workers thread.
+    'conductor_workers' : 40,             # Default 40, For low memory system reduce the conductor workers thread.
+}
+```
 
-Step 6:
+```
+#Config node related config knobs
+#amqp_hosts : List of customer deployed AMQP servers to be used by config services.
+#amqp_port : Port of the customer deployed AMQP servers.
+env.cfgm = {
+    'amqp_hosts' : ['10.84.14.45'],
+    'amqp_port' : '5672'           
+}
+```
 
-     Update amqp_host in testbed.py
-     Update amqp_host with the IP address of Openstack node.
+##### Contrail Controller Installation
+As testbed is configured, contrail fabric utils can be used to install and provision Contrail Controller.
 
-env.openstack = {
-    'service_token' : '745fbb0a9a754d9593d9c1cb5b71e770',
-    'amqp_host' : '10.84.12.15',
-}	
+###### Pre-check
+Make sure all nodes are reachable and properly updated in testbed.py. One simple way is to execute and see if it passes. Also see if the command got executed in all nodes
 
-### Install Contrail without Openstack
+```
+fab all_command:"uname –a"
+```
 
-**Precheck**
+###### Multi-Node Setup
+In case of a multi Contrail Controller setup node, contrail-install-packages needs to be installed in all nodes except RHOSP nodes. From the first Contrail Controller node, execute below command
 
-Make sure all nodes are reachable and properly updated in testbed.py. 
-One simple way is to execute and see if it passes  fab all_command:”uname –a”
+```
+fab install_pkg_all_without_openstack:/path/to/contrail-install-packages-\<release\>-\<version\>~\<sku\>.el7.noarch.rpm
+```
 
-Install contrail-install-packages 
 
-### Install contrail-install-packages on all other nodes except Openstack node
+###### Disable iptables:
 
-fab install_pkg_all_without_openstack:</path/to/contrail-install-packages.rpm>
+Contrail install and setup needs Iptables be permanently disabled. This is one of contrail’s known issues and will be addressed in later drops. 
 
-### Disable iptables:
+Iptables can be disabled by using below fab tasks. Basically ```fab all_command``` executes the given command in all nodes configured in testbed.py
 
-Contrail install and setup needs Iptables be permanently disabled. 
-This is one of contrail’s known issues and will be addressed in later drops. 
-
-Iptables can be disabled by using below fab tasks. Basically "fab all_command" 
-executes the given command in all nodes configured in testbed.py
+To Disable IP-Tables in all nodes:
 
 ````
  fab all_command:"iptables --flush"
@@ -254,23 +248,23 @@ executes the given command in all nodes configured in testbed.py
  fab all_command:"sudo service iptables save; echo pass"
  fab all_command:"sudo service ip6tables save; echo pass"
 ````
-### Install Contrail
 
-Since Openstack node is setup with RDO and relevant details are updated in testbed.py, 
-contrail needs to be installed without openstack. Also this task assumes 
-iptables are disabled permanently in all nodes. Use below fab task,
+###### Install Contrail Controller:
+As contrail-install-packages is installed in all Contrail Controller nodes and testbed is configured, All contrail packages required for Contrail Controller installation is available in local repos in each node. Trigger Contrail Controller Installation with below command
 
- fab install_without_openstack
+```
+fab install_without_openstack
+```
 
-### Setup Contrail
+##### Contrail Controller Provisioning 
+Execute below setup to provision Contrail Controller. This step modifies config files for each Contrail components and brings up contrail services
 
-Use below fab task to setup contrail without openstack. 
-This task also assumes iptables are disabled permanently in all nodes. 
+```
+fab setup_without_openstack
+```
 
-  fab setup_without_openstack
-
-### Verify Setup
-Use “contrail-status” and “openstack-status” commands to verify the setup status.
+###### Verify Setup
+Use commands ```contrail-status``` and ```openstack-status``` commands to verify the setup status.
 
 ````
 fab all_command:”contrail-status; echo pass”
