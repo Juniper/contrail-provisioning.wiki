@@ -124,6 +124,9 @@ subscription-manager repos --enable=rhel-7-server-rpms
 subscription-manager repos --enable=rhel-7-server-openstack-<rhosp-version>-rpms
 ```
 
+
+Read Important Notes before proceeding with Contrail Installation
+
 ##### Contrail Wrapper Package Installation
 Packages needed to bring up Contrail Controller are provided as a wrapper package - 
 
@@ -271,5 +274,20 @@ fab all_command:”contrail-status; echo pass”
 fab all_command:”openstack-status”
 
 ````
-Note:
-contrail-status command will not be available in Redhat Openstack node
+
+
+###### Important Notes:
+Currently contrail needs IP tables be disabled. We're working on removing this restriction.
+
+```
+iptables --flush
+sudo service iptables stop
+sudo service ip6tables stop
+sudo systemctl stop firewalld
+sudo systemctl status firewalld
+sudo chkconfig firewalld off
+sudo /usr/libexec/iptables/iptables.init stop
+sudo /usr/libexec/iptables/ip6tables.init stop
+sudo service iptables save
+sudo service ip6tables save
+```
