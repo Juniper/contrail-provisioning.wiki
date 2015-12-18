@@ -115,7 +115,7 @@ Refer below RHEL links to understand how to subscribe and enable repos.
 For registering and subscription manager: https://access.redhat.com/solutions/253273
 
 Following Repos needs to be enabled to successfully install Contrail Controller.
-Replace \<rhosp-version\> with RHOSP version.
+Replace \<rhosp-version\> with RHOSP version. For example: RHOSP7/Kilo - 7.0, RHOSP6/Juno - 6.0
 
 ```
 subscription-manager repos --enable=rhel-7-server-extras-rpms
