@@ -259,6 +259,12 @@ As contrail-install-packages is installed in all Contrail Controller nodes and t
 fab install_without_openstack
 ```
 
+or
+
+```
+fab install_without_openstack:manage_nova_compute=no (To Skip nova compute installation)
+```
+
 ##### Contrail Controller Provisioning 
 Execute below setup to provision Contrail Controller. This step modifies config files for each Contrail components and brings up contrail services
 
@@ -266,6 +272,11 @@ Execute below setup to provision Contrail Controller. This step modifies config 
 fab setup_without_openstack
 ```
 
+or
+
+```
+fab setup_without_openstack:manage_nova_compute=no (To Skip nova compute service configurations)
+```
 ###### Verify Setup
 Use commands ```contrail-status``` and ```openstack-status``` commands to verify the setup status.
 
