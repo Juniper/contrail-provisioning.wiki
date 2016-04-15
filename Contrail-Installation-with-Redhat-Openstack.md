@@ -288,7 +288,7 @@ fab all_command:”openstack-status”
 
 
 ###### Important Notes:
-Currently contrail needs IP tables be disabled. We're working on removing this restriction.
+1) Currently contrail needs IP tables be disabled. We're working on removing this restriction.
 
 ```
 iptables --flush
@@ -302,3 +302,25 @@ sudo /usr/libexec/iptables/ip6tables.init stop
 sudo service iptables save
 sudo service ip6tables save
 ```
+
+2) Disable Network Manager:
+Network Manager is enabled by default in RHEL. Please disable it by executing below commands in the target nodes.
+
+```
+service NetworkManager stop
+chkconfig NetworkManager off
+```
+
+and in each enabled interface, disable NM_CONTROLLED in config file (available at /etc/sysconfig/network-scripts/) and ensure below configuration is added
+```
+NM_CONTROLLED=no
+ONBOOT=yes
+```
+
+3) Services like OVS from RHOSP are not compatible with contrail services. Likewise installing unnecessary packages (eg: some openstack packages have different dependencies than that of contrail) in the contrail nodes may lead to dependency failures. Install only required services/packages in the node.
+
+4) Always check the recommended kernel version to use with contrail nodes before starting the installation.
+   To see the current kernel version in the node
+   ```
+   uname -r
+   ```
