@@ -119,7 +119,6 @@ Replace \<rhosp-version\> with RHOSP version. For example: RHOSP7/Kilo - 7.0, RH
 
 ```
 subscription-manager repos --enable=rhel-7-server-extras-rpms
-subscription-manager repos --enable=rhel-7-server-optional-rpms
 subscription-manager repos --enable=rhel-7-server-rpms
 subscription-manager repos --enable=rhel-7-server-openstack-<rhosp-version>-rpms
 ```
