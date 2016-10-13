@@ -7,7 +7,7 @@ Contrail uses OpenStack, Keystone, and AMQP services from the Red Hat OpenStack 
 
 ### Install and Configure RHOSP
 ***
-Using the appropriate product version, install and bring up the RHOSP node. The following link provides an upstream document hosted by RHEL. Please check for more recent documentation available from your customer portal.
+Using the appropriate product version, install and bring up the RHOSP node. The following link provides installation and other information about RHEL. Check your RHEL customer portal for the most recent documentation.
 
 https://access.redhat.com/documentation/en/red-hat-enterprise-linux-openstack-platform/
 
