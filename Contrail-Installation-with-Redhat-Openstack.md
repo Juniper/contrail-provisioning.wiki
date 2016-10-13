@@ -3,7 +3,7 @@
 ### Contrail With Red Hat Enterprise Linux OpenStack Platform
 ***
 
-Contrail uses OpenStack, Keystone, and AMQP services from the Red Hat OpenStack (RHOSP) node. Before installing or provisioning Contrail, you should provision one or more RHOSP nodes or VMs running OpenStack services, including Keystone and AMQP, and bring up those services. The Contrail installation gets information about these services, such as IP address, Username, Password, and the like, from the testbed.py, which are explained later in this topic.
+Contrail uses OpenStack, Keystone, and AMQP services from the Red Hat OpenStack (RHOSP) node. Before installing or provisioning Contrail, you should provision one or more RHOSP nodes or VMs running OpenStack services, including Keystone and AMQP, and bring up those services. The Contrail installation gets information about these services, such as IP address, Username, Password, and the like, from the testbed.py (explained later in this topic).
 
 ### Install and Configure RHOSP
 ***
