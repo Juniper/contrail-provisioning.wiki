@@ -76,7 +76,14 @@ keystone endpoint-create --region <openstack-region-name> \
                          --internalurl <http://<controller-ip>:9696>
 ```
 
+For newer versions of OpenStack use the following command.
 
+```
+openstack endpoint create --region <openstack-region-name> \
+                          --publicurl 'http://<controller-ip>:9696' \
+                          --adminurl 'http://<controller-ip>:9696' \
+                          --internalurl 'http://<controller-ip>:9696' neutron
+```
 To list endpoints:
 ```
 source /etc/contrail/openstackrc; keystone endpoint-list
