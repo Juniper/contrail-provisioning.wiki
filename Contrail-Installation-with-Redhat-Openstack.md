@@ -178,7 +178,7 @@ env.keystone = {
     'neutron_password' : '48f8fdeb541a43bb', # Password of networking service 
     'service_tenant' : 'services',    # Tenant name of services like nova, neutron, glance...etc.
     'admin_tenant'    : 'admin',      # Tenant name of admin user
-    'region_name'     : 'RegionOne',  # OpenStack region to use. Default is RegionOne
+    'region_name'     : 'regionOne',  # OpenStack region to use. Default is regionOne
     'insecure'        : 'False',      # Insecure option set for Keystone. Default is False
     'manage_neutron'  : 'no',         # Configure neutron user/role in keystone server. Default = 'yes' 
 }
@@ -189,14 +189,14 @@ env.keystone = {
 # In environments where OpenStack services are deployed independently
 # from Contrail, you can use the following options
 # service_token : Common service token for for all services like nova,
-#                 neutron, glance, cinder etc
+#                 neutron, glance, cinder etc. Is usually the same as the admin token
 # amqp_host     : IP of AMQP Server to be used in OpenStack
 # manage_amqp   : Default = 'no', if set to 'yes' provisions AMQP in OpenStack nodes and
 #                 OpenStack services uses the AMQP in OpenStack nodes instead of config nodes.
 #                 amqp_host is neglected if manage_amqp is set
 #
 env.openstack = {
-    'service_token' : '45b925b65ca44a3f90b2f55e67455dc2', # Tenant name of services like nova, neutron, glance...etc.
+    'service_token' : '45b925b65ca44a3f90b2f55e67455dc2', # the admin token can be used
     'amqp_host' : '10.84.14.45',          # IP of AMQP Server to be used in OpenStack node
     'manage_amqp' : 'no',                 # Manage seperate AMQP for OpenStack services in OpenStack nodes.
     'osapi_compute_workers' : 40,         # Default 40, For low memory system reduce the osapi compute workers thread.
